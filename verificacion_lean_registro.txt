@@ -1,0 +1,18 @@
+REGISTRO DE COMPILACION LEAN 4.36.0
+Paquete: 213_Teorema_795_Reduccion_Acoplada_N17_MG25_Corregida
+Modulos: Teorema795ReduccionAcopladaN17MG25Corr.lean, Teorema795ReduccionAcopladaN17MG25CorrVerificado.lean
+EXIT_1=0
+EXIT_2=0
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.teorema_795_reduccion_acoplada_N17_mG25_corregida' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.motor1_reciproco_exacto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.motor2_signos_l4_KA' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.motor3_constante_1800_y_testigo' depends on axioms: [propext]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.teorema_maestro_795' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

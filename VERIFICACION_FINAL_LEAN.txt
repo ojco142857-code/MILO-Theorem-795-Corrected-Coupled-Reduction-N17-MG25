@@ -1,0 +1,21 @@
+VERIFICACION FORMAL LEAN 4.36.0 + MATHLIB — 213_Teorema_795_Reduccion_Acoplada_N17_MG25_Corregida
+Fecha local: 2026-12-30 (Honda, Tolima, Colombia)
+LEAN_NUM_THREADS=1 | lean -j 1
+Teorema795ReduccionAcopladaN17MG25Corr.lean EXIT_CODE=0
+Teorema795ReduccionAcopladaN17MG25CorrVerificado.lean EXIT_CODE=0
+sorry: 0 | sorryAx: 0 | native_decide: 0
+
+=== Salida de #print axioms (Teorema795ReduccionAcopladaN17MG25CorrVerificado.lean) ===
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.teorema_795_reduccion_acoplada_N17_mG25_corregida' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.motor1_reciproco_exacto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.motor2_signos_l4_KA' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.motor3_constante_1800_y_testigo' depends on axioms: [propext]
+'Teorema795ReduccionAcopladaN17MG25CorrVerificado.teorema_maestro_795' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

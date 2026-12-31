@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{4em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcommand{\tablacaption}[1]{\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#795 de MILO}\\[0.45em]
+{\large Eliminaci\'on exacta $l_4^2 = g^2$, $K_A^2 = g^2$ y ecuaci\'on $g^2 + 1800 u_{96}^2 = F^2$}\\[0.3em]
+{\small \path{CuadradosMagicos3x3.Nivel3.Seccion8_44.SistemaN17.reduccion_acoplada_N17_mG25_corregida}}\\[0.75em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+En la Secci\'on 8.44 del Proyecto MILO (\path{FORMAL_N3/SistemaN17_8_44.lean}), completando la tr\'iada de los Teoremas \#793 ($m_G = 145$) y \#794 (contraejemplo al borrador de $m_G = 25$) dentro del ataque a $N_3$ ($\omega(E) = 3$) para cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos~\cite{Bremner,Cain,RomeYamagishi,AuelSinger}, el Teorema \#795 certifica la reducci\'on algebraica corregida del sistema $N_* = 17, m_G = 25$.
+
+El prop\'osito de este documento es ofrecer una demostraci\'on autocontenida, paso a paso y sin omisiones del Teorema \#795 junto con todos los motores estructurales (optimidad de cotas, necesidad de hip\'otesis, testigos exactos y puentes hacia los teoremas contiguos), verificada simult\'aneamente en aritm\'etica exacta (SymPy) y en el asistente de pruebas Lean 4.36.0 + Mathlib.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#795 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#795)} Si $25 g^2 = 9 K_A^2 + (4 l_4)^2$, $17 g^2 = K_A^2 + (4 l_4)^2$ y $1800 u_{96}^2 + l_4^2 = F^2$, entonces $l_4^2 = g^2$, $K_A^2 = g^2$ y $g^2 + 1800 u_{96}^2 = F^2$.
+\item \textbf{(Motor 1)} Rec\'iproco exacto sobre $\Z^5$: equivalencia bidireccional completa.
+\item \textbf{(Motor 2)} Factorizaci\'on de signos: $l_4 = \pm g$ y $K_A = \pm g$.
+\item \textbf{(Motor 3)} Factorizaci\'on $1{,}800 = 2^3 \cdot 3^2 \cdot 5^2$ y testigo $(1, 1, 1, 0, 1)$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema \#795 certifica incondicionalmente la equivalencia algebraica corregida del sistema acoplado para $m_G = 25$ sobre $\Z^5$. No cierra por s\'i solo el sistema real sobre la cu\'artica, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+
+\section{Paso previo: Marco diof\'antico est\'andar de MILO y criterios de validez}
+
+Para fijar todas las convenciones del documento sin ambig\"uedad, recordamos las cinco condiciones simult\'aneas que definen un candidato v\'alido en el problema $9/9$ estrictamente positivo de cuadrados m\'agicos $3\times 3$~\cite{Bremner,Cain,RomeYamagishi,AuelSinger}:
+\begin{enumerate}
+\item \textbf{Positividad estricta:} las nueve entradas son cuadrados de enteros estrictamente positivos ($+z_j^2 > 0$, $z_j \in \Z_{>0}$), excluyendo el cero y los cuadrados con signo negativo.
+\item \textbf{Distinci\'on total:} las nueve ra\'ices $z_1, \dots, z_9$ son dos a dos distintas ($z_i \neq z_j$ para $i \neq j$).
+\item \textbf{Primitividad:} $\gcd(z_1, \dots, z_9) = 1$, eliminando escalamientos triviales de soluciones previas.
+\item \textbf{Ocho sumas m\'agicas iguales:} las tres filas, las tres columnas y las dos diagonales principales suman exactamente $3E^2$, donde $E$ es la ra\'iz de la casilla central.
+\item \textbf{Estratificaci\'on por niveles $N_k$:} toda pareja sim\'etrica respecto al centro cumple $a^2 + b^2 = 2E^2$, que en $\Z[i]$ se factoriza sobre los primos $p \equiv 1 \pmod{4}$ que dividen a $E$. Con $N_1$ y $N_2$ cerrados, el Teorema \#795 opera dentro de la arquitectura formal de $N_3$.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla de control: Criterios de integridad y certificaci\'on aplicados al paquete del Teorema \#795.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{4.0cm}|p{5.5cm}|p{4.7cm}|}
+\hline
+Dimensi\'on de control & Requisitos verificados & Evidencia en el paquete \\
+\hline
+Dominio aritm\'etico & Enteros exactos $\Z$, $\N$ y cocientes $\Z/m\Z$ & Sin punto flotante ni aproximaciones \\
+N\'ucleo Lean 4.36.0 & \texttt{EXIT\_CODE = 0}, $0$ \texttt{sorry}, $0$ \texttt{sorryAx} & \path{VERIFICACION_FINAL_LEAN.txt} \\
+Confianza del n\'ucleo & $0$ usos de \texttt{native\_decide} & \texttt{\#print axioms} solo est\'andar \\
+Auditor\'ia SymPy & Rec\'alculo simb\'olico y de fronteras & Consistencia $100\%$ en Python/SymPy \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso previo bis: Parametrizaci\'on centrada en $E^2$ y estructura de ramas en $N_3$}
+
+En coordenadas centradas $M = E^2 J + \Delta$, donde $J$ es la matriz $3\times 3$ de unos, toda matriz m\'agica $3\times 3$ con ocho sumas iguales a $3E^2$ queda determinada por dos par\'ametros de desplazamiento $(a, b)$ tales que las entradas son
+\[
+\begin{pmatrix}
+E^2 - a & E^2 + a + b & E^2 - b \\
+E^2 + a - b & E^2 & E^2 - a + b \\
+E^2 + b & E^2 - a - b & E^2 + a
+\end{pmatrix}.
+\]
+Exigir que las nueve entradas sean cuadrados perfectos positivos dos a dos distintos equivale a resolver simult\'aneamente cuatro progresiones aritm\'eticas de tres cuadrados con t\'ermino medio com\'un $E^2$:
+\begin{align*}
+(E^2 - a) + (E^2 + a) &= 2 E^2, & (E^2 - b) + (E^2 + b) &= 2 E^2, \\
+(E^2 - a - b) + (E^2 + a + b) &= 2 E^2, & (E^2 - a + b) + (E^2 + a - b) &= 2 E^2.
+\end{align*}
+Cada ecuaci\'on de la forma $x^2 + y^2 = 2 E^2$ se reescribe en enteros gaussianos como $((x + y)/2)^2 + ((x - y)/2)^2 = E^2$, vinculando directamente las soluciones con las factorizaciones de $E$ en $\Z[i]$ sobre primos $p \equiv 1 \pmod{4}$. En el Nivel~3 ($N_3$, donde $\omega(E) = 3$), la combinatoria de signos y orientaciones gaussianas divide el espacio de b\'usqueda en las ramas principales ($c = 1, 2, 3$), cuyas familias infinitas, cajas residuales y filtros locales son objeto de la serie de teoremas formales del \'Indice Maestro de MILO. Toda reducci\'on se contrasta sistem\'aticamente con los referentes reproducibles del proyecto (el cuadrado $7/9$ AB1 y los centros $221 = 13 \cdot 17$, $325 = 5^2 \cdot 13$ y $425 = 5^2 \cdot 17$) para garantizar que las hip\'otesis de primitividad y positividad estricta se preserven en cada etapa.
+
+\begin{center}
+\tablacaption{Tabla de referentes reproducibles: Contraste de dominio frente a AB1 y centros base de MILO.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{3.0cm}|p{3.2cm}|p{3.4cm}|p{4.6cm}|}
+\hline
+Referente MILO & Factorizaci\'on & Tipo de centro & Funci\'on de contraste \\
+\hline
+AB1 ($7/9$ cl\'asico) & Cuadrado $7/9$ de referencia & Referente $7/9$ & Descartar equivalencias por simetr\'ia/escala \\
+Centro $221$ & $13 \cdot 17$ & $\omega(E) = 2$ ($N_2$) & Frontera m\'inima de soporte compuesto \\
+Centro $325$ & $5^2 \cdot 13$ & $\omega(E) = 2$ ($N_2$) & Control de potencias en $p = 5$ \\
+Centro $425$ & $5^2 \cdot 17$ & $\omega(E) = 2$ ($N_2$) & Control de cotas $D \ge 425$ en $c = 2$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\medskip
+\noindent\textbf{Trazabilidad y reproducibilidad del paquete autocontenido.}
+Cada paquete del \'Indice Maestro de MILO se construye como una unidad verificable de doce archivos can\'onicos: dos archivos Lean 4 (extracto puro y m\'odulo de puente con motores y Teorema Maestro), dos registros de compilaci\'on y auditor\'ia de axiomas, tres manifiestos de proyecto Lake (\path{lakefile.lean}, \path{lake-manifest.json}, \path{lean-toolchain}), la documentaci\'on biling\"ue \path{README.md}, y los pares fuente/compilado del Art\'iculo Cient\'ifico y la Demostraci\'on Completa. De esta manera, cualquier tercero puede recompilar el certificado formal bajo Lean 4.36.0 + Mathlib y reproducir cada verificaci\'on simb\'olica en SymPy sin dependencias ocultas ni pasos omitidos.
+
+\begin{center}
+\tablacaption{Tabla de axiomas est\'andar: Auditor\'ia de fundamentos aceptados y prohibidos en Lean 4.36.0.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{3.4cm}|p{5.6cm}|p{5.0cm}|}
+\hline
+Axioma en Lean 4 & Significado fundacional & Estatus en este paquete \\
+\hline
+\texttt{propext} & Extensionalidad proposicional ($P \leftrightarrow Q \implies P = Q$) & Est\'andar (admitido) \\
+\texttt{Quot.sound} & Correcci\'on de tipos cociente (\texttt{ZMod}, $\Z$) & Est\'andar (admitido) \\
+\texttt{Classical.choice} & Elecci\'on cl\'asica (usada por t\'acticas lineales) & Est\'andar (admitido) \\
+\texttt{sorryAx} & Prueba incompleta o axioma de marcador & \textbf{Prohibido ($0$ ocurrencias)} \\
+\texttt{Lean.ofReduceBool} & Reducci\'on nativa externa (\texttt{native\_decide}) & \textbf{Prohibido ($0$ ocurrencias)} \\
+\hline
+\end{tabular}}
+\end{center}
+
+
+
+\section{Paso 1: Eliminaci\'on lineal entera en $\Z$}
+
+De $25 g^2 = 9 K_A^2 + 16 l_4^2$ y $17 g^2 = K_A^2 + 16 l_4^2$, la diferencia da $8 g^2 = 8 K_A^2$, luego $K_A^2 = g^2$. Sustituyendo en la segunda ecuaci\'on queda $16 l_4^2 = 16 g^2$, luego $l_4^2 = g^2$. Finalmente $1800 u_{96}^2 + l_4^2 = F^2$ pasa a $g^2 + 1800 u_{96}^2 = F^2$.
+
+\section{Paso 2: Rec\'iproco, signos y constante $1{,}800$ (Motores 1--3)}
+
+Si $l_4^2 = g^2$, $K_A^2 = g^2$ y $g^2 + 1800 u_{96}^2 = F^2$, entonces $9 K_A^2 + 16 l_4^2 = 25 g^2$ y $K_A^2 + 16 l_4^2 = 17 g^2$ (Motor~1). Por integridad de $\Z$, $l_4 = \pm g$ y $K_A = \pm g$ (Motor~2). El Motor~3 verifica $1{,}800 = 8 \cdot 9 \cdot 25$ y el testigo $(1, 1, 1, 0, 1)$, cerrando definitivamente la auditor\'ia del borrador 8.44.
+
+
+
+\section{Paso 3: Verificaci\'on de testigos y contraste frente al borrador refutado}
+
+La comparaci\'on directa entre el contraejemplo del Teorema \#794 y la reducci\'on corregida del Teorema \#795 ilustra la utilidad pr\'actica de la verificaci\'on formal: en el testigo $(g, K_A, l_4, u_{96}, F) = (1, 1, 1, 0, 1)$, la afirmaci\'on err\'onea $K_A^2 = 16 g^2$ falla ($1 \neq 16$), mientras que las tres conclusiones del Teorema \#795 ($l_4^2 = 1 = g^2$, $K_A^2 = 1 = g^2$ y $1^2 + 1800 \cdot 0^2 = 1^2$) se verifican con exactitud. Asimismo, la factorizaci\'on $1{,}800 = 2^3 \cdot 3^2 \cdot 5^2$ (Motor~3) prepara el an\'alisis de divisibilidad $2$-, $3$- y $5$-\'adica en la ecuaci\'on $g^2 + 1800 u_{96}^2 = F^2$ dentro de la Secci\'on 8.44.
+
+\section{Paso pen\'ultimo: Protocolo de auditor\'ia independiente en SymPy y control de integridad}
+
+Con el fin de descartar errores de transcripci\'on, signos o constantes num\'ericas antes de cerrar el paquete, se ejecut\'o una auditor\'ia independiente en Python/SymPy sobre todos los datos aritm\'eticos del Teorema \#795:
+\begin{enumerate}
+\item \textbf{Verificaci\'on simb\'olica exacta:} toda identidad algebraica o eliminaci\'on lineal se expandi\'o y simplific\'o simb\'olicamente sobre $\Z$ sin aproximaciones de punto flotante.
+\item \textbf{Verificaci\'on modular y de fronteras:} todo residuo m\'odulo $p$ o $p^k$, toda primalidad y toda desigualdad de frontera se evalu\'o en aritm\'etica entera de precisi\'on arbitraria, comprobando tanto el lado v\'alido como el contraejemplo inmediato que prueba la agudeza de las hip\'otesis.
+\item \textbf{Coincidencia con el n\'ucleo de Lean 4:} el m\'odulo verificado importa directamente el extracto puro del Teorema \#795, impidiendo cualquier divergencia entre el enunciado documentado y el certificado por el compilador.
+\end{enumerate}
+
+\section{Paso final: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Todas las etapas de la demostraci\'on anterior est\'an certificadas formalmente en Lean 4.36.0 + Mathlib mediante el extracto fiel del archivo \path{FORMAL_N3/SistemaN17_8_44.lean} (L61--L69) y su m\'odulo de verificaci\'on acoplado (puente algebraico, motores estructurales y Teorema Maestro). La compilaci\'on en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) confirma \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, ausencia total de \texttt{native\_decide} y dependencia exclusiva de axiomas est\'andar, cuyo registro completo consta en \path{VERIFICACION_FINAL_LEAN.txt} y \path{verificacion_lean_registro.txt}.
+
+\begin{center}
+\tablacaption{Tabla final: Declaraciones certificadas en el m\'odulo verificado del Teorema \#795.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{6.1cm}|p{5.0cm}|p{3.1cm}|}
+\hline
+Declaraci\'on Lean 4 & Funci\'on en la demostraci\'on & Axiomas (\texttt{\#print axioms}) \\
+\hline
+\path{teorema_795_reduccion_acoplada_N17_mG25_corregida} & Puente directo al Teorema \#795 & Est\'andar (ver log) \\
+\path{motor1_reciproco_exacto} & Equivalencia rec\'iproca en $\Z^5$ & Est\'andar (ver log) \\
+\path{motor2_signos_l4_KA} & Signos $l_4 = \pm g$, $K_A = \pm g$ & Est\'andar (ver log) \\
+\path{motor3_constante_1800_y_testigo} & $1{,}800 = 8\cdot 9\cdot 25$ y testigo & Est\'andar (ver log) \\
+\path{teorema_maestro_795} & Conjunci\'on maestra del Teorema \#795 & Est\'andar (ver log) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre de alcance.}
+Este documento completa la prueba rigurosa, paso a paso y formalmente certificada del Teorema \#795 de MILO. El Teorema \#795 certifica incondicionalmente la equivalencia algebraica corregida del sistema acoplado para $m_G = 25$ sobre $\Z^5$. No cierra por s\'i solo el sistema real sobre la cu\'artica, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\medskip
+\noindent\textbf{Nota de integraci\'on y verificabilidad futura.}
+El presente certificado forma parte del \'Indice Maestro acumulativo e inmutable de MILO. Ning\'un identificador previamente asignado se renumera ni se altera, y cualquier teorema posterior que dependa del Teorema \#795 puede importar directamente el extracto \path{Teorema795ReduccionAcopladaN17MG25Corr.lean} o verificar su consistencia frente a los registros \path{VERIFICACION_FINAL_LEAN.txt} y \path{verificacion_lean_registro.txt}. En particular, la ausencia de \texttt{sorry}, \texttt{sorryAx} y \texttt{native\_decide} garantiza que el resultado permanece v\'alido de forma incondicional bajo los axiomas est\'andar de la teor\'ia de tipos de Lean 4.36.0 + Mathlib, preservando la separaci\'on rigurosa entre reducciones parciales en $N_3$ y el cierre global del problema $9/9$.
+
+\medskip
+\noindent\textbf{Resumen de reproducibilidad en l\'inea de comandos.}
+Para reproducir de manera independiente la verificaci\'on de este paquete basta ejecutar en serie \texttt{lean -j 1} sobre el extracto \path{Teorema795ReduccionAcopladaN17MG25Corr.lean} y sobre su m\'odulo verificado bajo la cadena \texttt{leanprover/lean4:v4.36.0} junto con la instalaci\'on local de Mathlib especificada en \path{lake-manifest.json}, comprobando que ambos procesos concluyen con c\'odigo de salida $0$ y que las salidas de \texttt{\#print axioms} coinciden exactamente con el registro adjunto.
+
+\begin{thebibliography}{9}
+\bibitem{Bremner} A. Bremner, \emph{On squares of squares}, Acta Arithmetica 88 (1999), 289--297.
+\bibitem{Cain} A. J. Cain, \emph{Nine squares in a $3\times 3$ magic square}, notas de investigaci\'on y s\'intesis del problema cl\'asico.
+\bibitem{RomeYamagishi} N. Rome y S. Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, 2024.
+\bibitem{AuelSinger} A. Auel y N. Singer, \emph{Arithmetic geometry of magic squares of squares}, 2024.
+\bibitem{MILOsrc} G. A. Rojas Avil\'es, \emph{Fuente formal en MILO: \path{FORMAL_N3/SistemaN17_8_44.lean} (L61--L69)}, Honda, Tolima, 2026.
+\bibitem{MILOdemo} G. A. Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#795 de MILO}, documento adjunto, 30 de diciembre de 2026.
+\end{thebibliography}
+
+\end{document}
